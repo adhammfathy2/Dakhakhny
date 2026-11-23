@@ -8,6 +8,7 @@
   },
   "scripts": {
     "start": "node server.js",
+    "reset-admin": "node reset-admin.js",
     "check": "node --check server.js",
     "test": "node --test"
   }

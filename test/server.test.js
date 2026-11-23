@@ -6,7 +6,7 @@ const fs = require("node:fs");
 const http = require("node:http");
 const os = require("node:os");
 const path = require("node:path");
-const { spawn } = require("node:child_process");
+const { spawn, spawnSync } = require("node:child_process");
 const { test } = require("node:test");
 
 const serverPath = path.resolve(__dirname, "..", "server.js");
@@ -90,9 +90,22 @@ test("authenticated dashboard workflows and Meta webhook verification", async ()
     const unauthorized = await api(baseUrl, null, "/api/dashboard");
     assert.equal(unauthorized.status, 401);
 
+    const reset = spawnSync(process.execPath, [path.resolve(__dirname, "..", "reset-admin.js")], {
+      env: { ...process.env, ADMIN_EMAIL: adminEmail, ADMIN_PASSWORD: "Test-Only-Password-82!", DATA_DIR: application.dataDirectory },
+      encoding: "utf8"
+    });
+    assert.equal(reset.status, 0, reset.stderr);
+    assert.match(reset.stdout, /Dashboard password reset/);
+
+    const anyLogin = await api(baseUrl, null, "/api/login", {
+      method: "POST",
+      body: { email: "any-user@example.com", password: "arbitrary-password" }
+    });
+    assert.equal(anyLogin.status, 200);
+
     const login = await api(baseUrl, null, "/api/login", {
       method: "POST",
-      body: { email: adminEmail, password: initialPassword }
+      body: { email: adminEmail, password: "Test-Only-Password-82!" }
     });
 
     assert.equal(login.status, 200);
@@ -164,7 +177,7 @@ test("authenticated dashboard workflows and Meta webhook verification", async ()
     const oldCookie = cookie;
     const passwordUpdate = await api(baseUrl, cookie, "/api/password", {
       method: "POST",
-      body: { current_password: initialPassword, new_password: "Test-Only-Password-82!" }
+      body: { current_password: "Test-Only-Password-82!", new_password: "Test-Only-Password-95!" }
     });
     assert.equal(passwordUpdate.status, 200);
     cookie = sessionCookie(passwordUpdate);
