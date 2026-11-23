@@ -1,0 +1,1158 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7f4">
+  <title>وصلة | مساعد المبيعات الذكي</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #1c2924; --muted: #78827d; --line: #e8ebe7; --paper: #fff;
+      --canvas: #f6f7f4; --green: #187b54; --green-dark: #116342;
+      --green-soft: #eaf5ee; --red: #b83e36; --shadow: 0 8px 26px rgb(34 54 44 / 5%);
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--canvas); color: var(--ink); min-width: 320px; }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .hidden { display: none !important; }
+    .login-screen { min-height: 100vh; display: grid; place-items: center; padding: 22px; }
+    .login-card { width: min(100%, 410px); background: white; border: 1px solid var(--line); border-radius: 17px; padding: 30px; box-shadow: var(--shadow); }
+    .login-brand-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .language-toggle { border: 1px solid var(--line); border-radius: 9px; background: white; color: var(--green-dark); padding: 8px 11px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-mark { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; color: white; background: var(--green); font-size: 19px; font-weight: 800; }
+    .brand-name { font-size: 19px; font-weight: 800; letter-spacing: -.5px; }
+    .login-card h1 { margin: 25px 0 6px; font-size: 23px; }
+    .muted { color: var(--muted); font-size: 13px; line-height: 1.65; }
+    .field { display: grid; gap: 6px; margin: 14px 0; }
+    .field label { font-size: 12px; color: #536159; font-weight: 650; }
+    .field input, .field textarea, .field select { width: 100%; padding: 10px 11px; border: 1px solid var(--line); border-radius: 9px; outline: 0; background: white; color: var(--ink); }
+    .field textarea { min-height: 92px; resize: vertical; }
+    .field input:focus, .field textarea:focus, .field select:focus { border-color: #9ac6a9; box-shadow: 0 0 0 3px #187b5414; }
+    .button { border: 0; border-radius: 9px; background: var(--green); color: white; padding: 10px 14px; font-size: 12px; font-weight: 700; }
+    .button:hover { background: var(--green-dark); }
+    .button:disabled { opacity: .6; cursor: wait; }
+    .button.secondary { color: var(--green-dark); background: var(--green-soft); }
+    .button.danger { color: var(--red); background: #fff0ef; }
+    .button.small { padding: 7px 10px; font-size: 11px; }
+    .form-error { color: var(--red); font-size: 12px; min-height: 18px; }
+    .shell { display: flex; min-height: 100vh; }
+    .sidebar { width: 238px; flex: 0 0 238px; background: var(--paper); border-inline-end: 1px solid var(--line); padding: 24px 16px; display: flex; flex-direction: column; gap: 25px; }
+    .sidebar .brand { padding: 0 7px; }
+    .brand-caption { color: var(--muted); font-size: 11px; margin-top: 2px; }
+    .workspace { border: 1px solid var(--line); background: #fbfcfa; border-radius: 12px; padding: 11px; display: flex; align-items: center; gap: 10px; }
+    .store-avatar { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 10px; background: #f5eee4; font-size: 19px; }
+    .workspace strong { display: block; font-size: 13px; }
+    .workspace small { color: var(--muted); font-size: 11px; }
+    .nav-label { color: #a0a9a3; font-size: 10px; font-weight: 700; padding: 0 10px; margin-bottom: 8px; }
+    .nav { display: grid; gap: 5px; }
+    .nav button { border: 0; border-radius: 9px; background: transparent; color: #68736d; text-align: start; padding: 10px 12px; display: flex; align-items: center; gap: 11px; font-size: 13px; }
+    .nav button:hover { background: #f6f8f6; }
+    .nav button.active { background: var(--green-soft); color: var(--green-dark); font-weight: 700; }
+    .nav-icon { width: 18px; text-align: center; font-size: 16px; }
+    .sidebar-bottom { margin-top: auto; }
+    .plan-card { background: #f5f8f5; border: 1px solid var(--line); padding: 13px; border-radius: 12px; }
+    .plan-card strong { font-size: 12px; }
+    .plan-card p { margin: 7px 0 11px; color: var(--muted); font-size: 11px; line-height: 1.6; }
+    main { min-width: 0; flex: 1; padding: 24px 32px 38px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 15px; margin-bottom: 25px; }
+    .breadcrumbs { color: var(--muted); font-size: 12px; }
+    .breadcrumbs strong { color: var(--ink); font-weight: 600; }
+    .top-actions { display: flex; align-items: center; gap: 9px; }
+    .icon-button, .profile { height: 38px; background: white; border: 1px solid var(--line); border-radius: 10px; display: flex; align-items: center; justify-content: center; color: #56625b; padding: 0 10px; font-size: 12px; }
+    .profile { gap: 9px; }
+    .profile-avatar { border-radius: 50%; width: 25px; height: 25px; display: grid; place-items: center; background: #f4e3d3; }
+    .heading { display: flex; justify-content: space-between; align-items: end; gap: 12px; margin-bottom: 19px; }
+    h1 { margin: 0 0 6px; font-size: clamp(22px, 3vw, 27px); letter-spacing: -.6px; }
+    .subheading { color: var(--muted); font-size: 13px; }
+    .date-label { color: var(--muted); font-size: 12px; white-space: nowrap; }
+    .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 13px; margin-bottom: 19px; }
+    .stat-card, .panel { background: var(--paper); border: 1px solid var(--line); border-radius: 13px; box-shadow: var(--shadow); }
+    .stat-card { padding: 16px 17px; }
+    .stat-top { display: flex; align-items: center; justify-content: space-between; color: var(--muted); font-size: 12px; }
+    .stat-icon { width: 31px; height: 31px; display: grid; place-items: center; border-radius: 9px; background: #f2f6f2; font-size: 15px; }
+    .stat-value { font-size: 25px; font-weight: 750; margin-top: 13px; letter-spacing: -.4px; }
+    .stat-note { font-size: 10px; color: #7d8981; margin-top: 4px; }
+    .content-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(300px, .9fr); gap: 15px; align-items: start; }
+    .panel { overflow: hidden; }
+    .panel + .panel { margin-top: 14px; }
+    .panel-head { padding: 16px 17px; display: flex; justify-content: space-between; align-items: center; gap: 10px; border-bottom: 1px solid var(--line); }
+    .panel-head h2 { font-size: 14px; margin: 0; }
+    .panel-head p { color: var(--muted); font-size: 11px; margin: 5px 0 0; }
+    .text-button { color: var(--green); border: 0; background: transparent; font-size: 11px; font-weight: 700; }
+    .list { padding: 3px 17px; }
+    .row { display: flex; align-items: center; gap: 10px; padding: 12px 0; border-bottom: 1px solid #f0f2ef; }
+    .row:last-child { border: 0; }
+    .row-info { flex: 1; min-width: 0; }
+    .row-info strong { display: block; font-size: 12px; }
+    .row-info small { display: block; color: var(--muted); font-size: 10px; margin-top: 4px; overflow-wrap: anywhere; }
+    .avatar { flex: 0 0 36px; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; background: #edf2eb; }
+    .badge { display: inline-flex; align-items: center; padding: 4px 7px; border-radius: 20px; background: #f0f3f0; color: #56625b; font-size: 10px; white-space: nowrap; }
+    .badge.pending { background: #fff4e5; color: #986117; }
+    .badge.confirmed { background: #eaf5ee; color: #187b54; }
+    .badge.cancelled { background: #fff0ef; color: #b83e36; }
+    .assistant-panel { padding-bottom: 13px; }
+    .assistant-status { font-size: 10px; color: var(--green); display: flex; align-items: center; gap: 6px; }
+    .status-dot { height: 7px; width: 7px; background: #42a671; border-radius: 50%; }
+    .chat-thread { display: grid; gap: 9px; max-height: 260px; overflow-y: auto; padding: 12px 17px; }
+    .chat-line { display: flex; }
+    .chat-line.user { justify-content: flex-start; }
+    .chat-line.bot { justify-content: flex-end; }
+    .bubble { max-width: 88%; background: #f5f7f4; padding: 10px 11px; border-radius: 3px 11px 11px 11px; font-size: 11px; line-height: 1.7; white-space: pre-line; overflow-wrap: anywhere; }
+    .chat-line.user .bubble { background: var(--green); color: white; border-radius: 11px 3px 11px 11px; }
+    .chat-compose { display: flex; gap: 7px; margin: 0 17px; }
+    .chat-compose input { min-width: 0; flex: 1; border: 1px solid var(--line); border-radius: 9px; padding: 10px; font-size: 11px; outline: none; }
+    .chat-compose input:focus { border-color: #9ac6a9; }
+    .send-button { border: 0; border-radius: 9px; color: white; background: var(--green); width: 40px; font-size: 16px; }
+    .demo-note { color: #a1aaa4; font-size: 10px; text-align: center; padding: 9px 14px 0; }
+    .demo-banner { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; padding: 13px 15px; border: 1px solid #ead7a4; border-radius: 11px; background: #fff9e9; color: #72561c; }
+    .demo-banner strong { display: block; font-size: 12px; }
+    .demo-banner p { margin: 4px 0 0; color: #8a713c; font-size: 11px; line-height: 1.5; }
+    .section-heading { display: flex; align-items: center; justify-content: space-between; gap: 15px; margin-bottom: 17px; }
+    .section-heading h1 { font-size: 23px; }
+    .form-grid { display: grid; grid-template-columns: repeat(4, minmax(120px, 1fr)); align-items: end; gap: 8px; padding: 15px 17px; }
+    .form-grid .field { margin: 0; }
+    .form-grid .field input, .form-grid .field select { padding: 9px; font-size: 12px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 620px; }
+    th, td { padding: 11px 14px; text-align: start; border-bottom: 1px solid #f0f2ef; font-size: 11px; vertical-align: middle; }
+    th { color: var(--muted); font-size: 10px; font-weight: 650; background: #fbfcfa; }
+    td select { border: 1px solid var(--line); border-radius: 7px; padding: 6px; background: white; font-size: 10px; color: var(--ink); }
+    .table-actions { display: flex; gap: 5px; }
+    .integration-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 16px; }
+    .integration-card { border: 1px solid var(--line); border-radius: 10px; padding: 13px; }
+    .integration-card strong { display: block; font-size: 12px; margin-bottom: 8px; }
+    .integration-card p { min-height: 33px; margin: 0 0 8px; color: var(--muted); font-size: 10px; line-height: 1.6; }
+    .empty-state { color: var(--muted); text-align: center; padding: 20px 10px; font-size: 12px; }
+    .footer-note { color: #a0aaa3; text-align: center; font-size: 10px; padding-top: 20px; }
+    .toast { position: fixed; bottom: 20px; left: 20px; max-width: min(90vw, 440px); background: #20342a; color: white; padding: 11px 15px; border-radius: 10px; box-shadow: var(--shadow); font-size: 12px; opacity: 0; transform: translateY(8px); pointer-events: none; transition: .2s ease; z-index: 20; }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .error-text { color: var(--red); }
+    @media (max-width: 980px) {
+      .sidebar { width: 205px; flex-basis: 205px; }
+      main { padding: 22px 20px 32px; }
+      .stats { gap: 9px; }
+      .stat-card { padding: 13px; }
+      .form-grid { grid-template-columns: repeat(2, minmax(120px, 1fr)); }
+    }
+    @media (max-width: 760px) {
+      .shell { display: block; }
+      .sidebar { width: 100%; padding: 12px 14px; border-inline-end: 0; border-bottom: 1px solid var(--line); gap: 12px; }
+      .brand-caption, .workspace, .sidebar-bottom, .nav-label { display: none; }
+      .sidebar .brand { padding: 0; }
+      .nav { display: flex; overflow-x: auto; gap: 5px; }
+      .nav button { white-space: nowrap; padding: 9px 10px; }
+      main { padding: 18px 14px 28px; }
+      .content-grid { grid-template-columns: 1fr; }
+      .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .integration-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 430px) {
+      .heading { align-items: start; flex-direction: column; }
+      .topbar { margin-bottom: 18px; }
+      .stat-value { font-size: 22px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .profile-label { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <section class="login-screen" id="login-screen">
+    <form class="login-card" id="login-form">
+      <div class="login-brand-row"><div class="brand"><div class="brand-mark">و</div><div><div class="brand-name">وصلة</div><div class="brand-caption" data-i18n="brand.caption">مساعدك الذكي للمبيعات</div></div></div><button class="language-toggle" id="login-language-toggle" type="button">English</button></div>
+      <h1 data-i18n="login.title">تسجيل الدخول</h1>
+      <p class="muted" data-i18n="login.subtitle">سجّل دخولك لإدارة محادثات وطلبات متجرك.</p>
+      <div class="field"><label for="login-email" data-i18n="login.email">البريد الإلكتروني</label><input id="login-email" type="email" autocomplete="username" required></div>
+      <div class="field"><label for="login-password" data-i18n="login.password">كلمة المرور</label><input id="login-password" type="password" autocomplete="current-password" required></div>
+      <div class="form-error" id="login-error" role="alert"></div>
+      <button class="button" type="submit" style="width:100%" data-i18n="login.submit">دخول آمن</button>
+      <p class="muted" style="font-size:11px;margin:15px 0 0" data-i18n="login.hint">بيانات الدخول تُضبط في ملف .env على الخادم.</p>
+    </form>
+  </section>
+
+  <div class="shell hidden" id="app">
+    <aside class="sidebar">
+      <div class="brand"><div class="brand-mark">و</div><div><div class="brand-name">وصلة</div><div class="brand-caption" data-i18n="brand.caption">مساعدك الذكي للمبيعات</div></div></div>
+      <div class="workspace"><div class="store-avatar">🛋️</div><div><strong id="store-name">متجرك</strong><small id="store-location" data-i18n="workspace.admin">لوحة الإدارة</small></div></div>
+      <div>
+        <div class="nav-label" data-i18n="nav.main">القائمة الرئيسية</div>
+        <nav class="nav" aria-label="القائمة الرئيسية" data-i18n-aria="nav.main">
+          <button class="active" data-page="home"><span class="nav-icon">⌂</span><span data-i18n="nav.home">الرئيسية</span></button>
+          <button data-page="conversations"><span class="nav-icon">▤</span><span data-i18n="nav.conversations">المحادثات</span></button>
+          <button data-page="orders"><span class="nav-icon">▣</span><span data-i18n="nav.orders">الطلبات</span></button>
+          <button data-page="bookings"><span class="nav-icon">▦</span><span data-i18n="nav.bookings">المواعيد</span></button>
+          <button data-page="products"><span class="nav-icon">◇</span><span data-i18n="nav.products">المنتجات والمخزون</span></button>
+          <button data-page="settings"><span class="nav-icon">⚙</span><span data-i18n="nav.settings">الإعدادات</span></button>
+        </nav>
+      </div>
+      <div class="sidebar-bottom">
+        <div class="plan-card">
+          <strong data-i18n="sidebar.integrations">تكاملات حسابك</strong>
+          <p data-i18n="sidebar.secrets">مفاتيح القنوات تضاف للخادم من ملف .env، ولا تظهر هنا في المتصفح.</p>
+          <button class="button secondary small" data-page="settings" data-i18n="settings.integrations">حالة التكاملات</button>
+        </div>
+      </div>
+    </aside>
+    <main>
+      <header class="topbar">
+        <div class="breadcrumbs"><span id="breadcrumb-store">متجري</span> <span aria-hidden="true"> / </span> <strong id="breadcrumb-page">الرئيسية</strong></div>
+        <div class="top-actions">
+          <span class="profile"><span class="profile-avatar" id="profile-initial">م</span><span class="profile-label" id="user-email">مدير المتجر</span></span>
+          <button class="language-toggle" id="app-language-toggle" type="button">English</button>
+          <button class="icon-button" id="logout-button" data-i18n="logout">تسجيل الخروج</button>
+        </div>
+      </header>
+      <section id="home-view" class="view"></section>
+      <section id="section-view" class="view hidden"></section>
+      <div class="footer-note" data-i18n="footer">وصلة · مساعد المبيعات وإدارة الطلبات</div>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      const translations = {
+        ar: {
+          "brand.caption": "مساعدك الذكي للمبيعات",
+          "login.title": "تسجيل الدخول",
+          "login.subtitle": "سجّل دخولك لإدارة محادثات وطلبات متجرك.",
+          "login.email": "البريد الإلكتروني",
+          "login.password": "كلمة المرور",
+          "login.submit": "دخول آمن",
+          "login.hint": "بيانات الدخول تُضبط في ملف .env على الخادم.",
+          "workspace.admin": "لوحة الإدارة",
+          "nav.main": "القائمة الرئيسية",
+          "nav.home": "الرئيسية",
+          "nav.conversations": "المحادثات",
+          "nav.orders": "الطلبات",
+          "nav.bookings": "المواعيد",
+          "nav.products": "المنتجات والمخزون",
+          "nav.settings": "الإعدادات",
+          "sidebar.integrations": "تكاملات حسابك",
+          "sidebar.secrets": "مفاتيح القنوات تضاف للخادم من ملف .env، ولا تظهر هنا في المتصفح.",
+          "settings.integrations": "حالة التكاملات",
+          logout: "تسجيل الخروج",
+          footer: "وصلة · مساعد المبيعات وإدارة الطلبات",
+          "page.home": "الرئيسية",
+          "page.conversations": "المحادثات",
+          "page.orders": "الطلبات",
+          "page.bookings": "المواعيد",
+          "page.products": "المنتجات والمخزون",
+          "page.settings": "الإعدادات",
+          "home.greeting": "أهلاً بيك 👋",
+          "home.summary": "ده ملخص نشاط {store}.",
+          "home.statsLabel": "ملخص النشاط",
+          "home.stat.conversations": "المحادثات",
+          "home.stat.allChannels": "كل القنوات",
+          "home.stat.pendingOrders": "طلبات محتاجة متابعة",
+          "home.stat.teamConfirm": "محتاجة تأكيد من فريقك",
+          "home.stat.todayBookings": "مواعيد اليوم",
+          "home.stat.recordedBookings": "مواعيد مسجلة",
+          "home.stat.activeProducts": "منتجات نشطة",
+          "home.stat.inventory": "مخزون من قاعدة بياناتك",
+          "home.latestConversations": "آخر المحادثات",
+          "home.connectedChannels": "رسائل العملاء من قنواتك المتصلة",
+          "home.allConversations": "كل المحادثات ←",
+          "home.tryAssistant": "جرّب المساعد",
+          "home.testInventory": "اختبر الردود باستخدام مخزون متجرك",
+          "home.internalTest": "تجربة داخلية",
+          "chat.placeholder": "اكتب بالعامية أو Franco...",
+          "chat.aria": "رسالتك",
+          "chat.send": "إرسال الرسالة",
+          "chat.welcome": "أهلاً بيك! اسألني عن المنتجات أو الأسعار، أو جرّب تكتب طلب.",
+          "chat.note": "الواجهة دي {language}. لغة ردود العملاء يحددها إعداد المساعد.",
+          "chat.languageArabic": "العربية",
+          "chat.languageEnglish": "الإنجليزية",
+          "chat.noAI": "مفيش مفتاح OpenAI: الردود الأساسية تعتمد على بيانات المتجر ومراجعة الموظف.",
+          "chat.aiConfigured": "الردود الذكية مفعلة. اختبر إجابات المساعد قبل استخدامها مع العملاء.",
+          "chat.fallbackReview": "المساعد غير متاح حالياً؛ تم تمييز المحادثة لمراجعة الفريق.",
+          "chat.fallbackDemo": "رد أساسي تجريبي؛ أضف OPENAI_API_KEY لتفعيل الذكاء الاصطناعي.",
+          "home.latestOrders": "أحدث الطلبات",
+          "home.ordersFollowup": "طلبات تحتاج متابعة",
+          "home.allOrders": "كل الطلبات ←",
+          "empty.conversations": "لسه مفيش محادثات محفوظة.",
+          "empty.ordersHome": "لسه مفيش طلبات. سجّل أول طلب من قسم الطلبات.",
+          "empty.orders": "لا توجد طلبات حتى الآن.",
+          "empty.bookings": "لا توجد مواعيد مسجلة حتى الآن.",
+          "empty.products": "لا توجد منتجات.",
+          "empty.inbox": "لا توجد محادثات حتى الآن. اختبر المساعد من الصفحة الرئيسية أو اربط قناة Meta.",
+          "empty.selectConversation": "اختار محادثة من القائمة.",
+          "empty.messages": "مفيش رسائل في المحادثة.",
+          "status.pending": "مراجعة",
+          "status.confirmed": "مؤكد",
+          "status.cancelled": "ملغي",
+          "status.completed": "مكتمل",
+          "status.active": "نشط",
+          "status.archived": "مؤرشف",
+          "status.configured": "متصل بالإعدادات",
+          "status.needsSetup": "يحتاج إعداد",
+          "orders.title": "الطلبات",
+          "orders.subtitle": "سجّل الطلبات وتابعها. تأكيد الطلب يحجز الكمية من المخزون.",
+          "orders.new": "تسجيل طلب جديد",
+          "orders.newNote": "الطلبات الجديدة تبدأ بحالة «مراجعة»",
+          "orders.customer": "اسم العميل",
+          "orders.phone": "رقم الهاتف",
+          "orders.product": "المنتج",
+          "orders.quantity": "الكمية",
+          "orders.create": "تسجيل الطلب",
+          "orders.all": "كل الطلبات",
+          "orders.count": "{count} طلب",
+          "orders.total": "الإجمالي",
+          "orders.source": "المصدر",
+          "orders.date": "التاريخ",
+          "orders.export": "تصدير CSV",
+          "source.conversation": "محادثة",
+          "source.dashboard": "لوحة الإدارة",
+          "source.demo": "بيانات تجريبية",
+          "demo.title": "بيانات تجريبية",
+          "demo.description": "المنتجات والأسعار والمخزون والمحادثات والطلبات والمواعيد أمثلة خيالية وليست بيانات حقيقية.",
+          "demo.clear": "مسح بيانات التجربة",
+          "demo.clearConfirm": "تمسح بيانات الطلبات والمحادثات والمواعيد التجريبية؟ لا يمكن التراجع عن ذلك.",
+          "demo.cleared": "تم مسح بيانات التجربة. منتجاتك وإعداداتك لم تتغير.",
+          "bookings.title": "المواعيد",
+          "bookings.subtitle": "سجّل مواعيد المعرض أو مكالمات الاستشارة وتابع تأكيدها.",
+          "bookings.new": "إضافة موعد",
+          "bookings.newNote": "كل موعد جديد يحتاج تأكيد من الفريق",
+          "bookings.datetime": "التاريخ والوقت",
+          "bookings.notes": "ملاحظات",
+          "bookings.create": "تسجيل الموعد",
+          "bookings.all": "كل المواعيد",
+          "bookings.count": "{count} موعد",
+          "products.title": "المنتجات والمخزون",
+          "products.subtitle": "الأسعار والكميات هنا هي مرجع المساعد للرد على العملاء.",
+          "products.new": "إضافة منتج",
+          "products.newNote": "يظهر المنتج النشط في ردود المساعد",
+          "products.name": "اسم المنتج",
+          "products.description": "الوصف",
+          "products.price": "السعر بالجنيه",
+          "products.stock": "الكمية المتاحة",
+          "products.add": "إضافة المنتج",
+          "products.catalog": "كتالوج المنتجات",
+          "products.activeCount": "{count} منتج نشط",
+          "products.available": "متاح",
+          "products.state": "الحالة",
+          "products.actions": "إجراءات",
+          "products.edit": "تعديل",
+          "products.archive": "أرشفة",
+          "conversations.title": "المحادثات",
+          "conversations.subtitle": "تابع الرسائل الواردة من القنوات المتصلة ورد على العميل.",
+          "conversations.inbox": "صندوق الوارد",
+          "conversations.inboxNote": "افتح محادثة لعرض الرسائل والرد عليها",
+          "conversations.loading": "جارٍ تحميل المحادثة…",
+          "conversations.needsReview": "تحتاج متابعة",
+          "conversations.active": "نشطة",
+          "conversations.replyPlaceholder": "اكتب ردك للعميل...",
+          "conversations.replyAria": "الرد على العميل",
+          "conversations.reply": "إرسال الرد",
+          "conversations.internal": "محادثة اختبار داخلية؛ الرد لن يُرسل لخدمة خارجية.",
+          "conversations.metaReply": "الرد يُرسل للعميل عبر Meta عند تفعيل إعدادات القناة.",
+          "conversations.loadError": "تعذّر تحميل المحادثة.",
+          "settings.title": "الإعدادات",
+          "settings.subtitle": "حدّث بيانات المتجر وتعليمات الرد. المفاتيح السرية تحفظ على الخادم فقط.",
+          "settings.business": "بيانات النشاط والمساعد",
+          "settings.noSecrets": "لا تضع كلمات مرور أو مفاتيح API في هذه الخانات",
+          "settings.storeName": "اسم المتجر",
+          "settings.location": "الموقع",
+          "settings.instructions": "تعليمات المساعد",
+          "settings.save": "حفظ الإعدادات",
+          "settings.statusTitle": "حالة التكاملات",
+          "settings.statusNote": "حالة تهيئة الخادم، وليست تأكيداً بأن Meta وافقت على التطبيق.",
+          "settings.openAIConfigured": "مفتاح موجود في بيئة الخادم.",
+          "settings.openAIMissing": "أضف OPENAI_API_KEY إلى .env لتفعيل الردود الذكية.",
+          "settings.whatsappNeeds": "يتطلب token وPhone Number ID وتهيئة Webhook في Meta.",
+          "settings.instagramNeeds": "يتطلب token ومعرّف حساب Instagram وصلاحيات المراسلة.",
+          "settings.webhook": "عنوان Webhook:",
+          "password.title": "تغيير كلمة المرور",
+          "password.note": "استخدم كلمة مرور فريدة من 12 حرفاً على الأقل.",
+          "password.current": "كلمة المرور الحالية",
+          "password.new": "كلمة المرور الجديدة",
+          "password.submit": "تغيير كلمة المرور",
+          "toast.productUpdated": "تم تحديث المنتج.",
+          "toast.productArchived": "تمت أرشفة المنتج.",
+          "toast.exported": "تم تصدير البيانات.",
+          "toast.replySent": "تم إرسال الرد.",
+          "toast.productAdded": "تمت إضافة المنتج.",
+          "toast.orderAdded": "تم تسجيل الطلب بحالة مراجعة.",
+          "toast.bookingAdded": "تم تسجيل الموعد.",
+          "toast.settingsSaved": "تم حفظ الإعدادات.",
+          "toast.passwordChanged": "تم تغيير كلمة المرور، والجلسة الحالية ما زالت آمنة.",
+          "toast.statusChanged": "تم تحديث الحالة.",
+          "toast.languageSaved": "تم تغيير لغة الواجهة.",
+          "toast.archiveConfirm": "تأرشف المنتج؟ الطلبات السابقة هتفضل محفوظة.",
+          "prompt.productName": "اسم المنتج",
+          "prompt.productPrice": "السعر بالجنيه",
+          "prompt.productStock": "الكمية المتاحة",
+          "prompt.productDescription": "الوصف",
+          "error.session": "انتهت الجلسة. سجّل الدخول من جديد.",
+          "error.generic": "حصل خطأ، حاول تاني.",
+          "error.login": "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
+          "error.loginRate": "محاولات دخول كثيرة. حاول بعد 15 دقيقة.",
+          "error.origin": "تعذّر التحقق من مصدر الطلب.",
+          "error.currentPassword": "كلمة المرور الحالية غير صحيحة.",
+          "error.newPassword": "كلمة المرور الجديدة لازم تكون 12 حرفاً على الأقل.",
+          "error.product": "اختار منتجاً نشطاً.",
+          "error.stock": "الكمية المطلوبة أكبر من المخزون المتاح.",
+          "error.stockConfirm": "المخزون غير كافٍ لتأكيد الطلب.",
+          "error.send": "تم حفظ الرسالة لكن تعذّر إرسالها. راجع اتصال Meta وحاول مرة أخرى.",
+          "currency": "ج.م",
+          "language.toggle": "English",
+          "login.profile": "مدير المتجر",
+          "store.default": "متجرك",
+          "store.mine": "متجري",
+          "assistant.channel.whatsapp": "واتساب",
+          "assistant.channel.instagram": "إنستجرام",
+          "assistant.channel.web": "تجربة داخلية",
+          "assistant.channel.demo": "محادثة تجريبية",
+          "assistant.defaultCustomer": "عميل جديد",
+          "order.kind": "طلب",
+          "booking.kind": "موعد",
+          "csv.customer": "العميل",
+          "csv.details": "التفاصيل",
+          "csv.amountStatus": "القيمة أو الحالة",
+          "csv.type": "النوع",
+          "csv.date": "التاريخ",
+          "common.unspecified": "غير محدد",
+          "brand.title": "وصلة | مساعد المبيعات الذكي",
+          "message.stored": "محفوظة",
+          "message.sent": "تم الإرسال",
+          "message.queued": "في قائمة الإرسال",
+          "message.failed": "فشل الإرسال",
+          "language.saved": "تم حفظ لغة الواجهة."
+        },
+        en: {
+          "brand.caption": "AI sales assistant",
+          "login.title": "Sign in",
+          "login.subtitle": "Sign in to manage your store conversations and orders.",
+          "login.email": "Email address",
+          "login.password": "Password",
+          "login.submit": "Sign in securely",
+          "login.hint": "Sign-in credentials are configured in the server .env file.",
+          "workspace.admin": "Admin dashboard",
+          "nav.main": "MAIN MENU",
+          "nav.home": "Dashboard",
+          "nav.conversations": "Conversations",
+          "nav.orders": "Orders",
+          "nav.bookings": "Bookings",
+          "nav.products": "Products & inventory",
+          "nav.settings": "Settings",
+          "sidebar.integrations": "Account integrations",
+          "sidebar.secrets": "Channel keys are configured on the server in .env and are never shown in this browser.",
+          "settings.integrations": "Integration status",
+          logout: "Sign out",
+          footer: "Wasla · Sales and booking assistant",
+          "page.home": "Dashboard",
+          "page.conversations": "Conversations",
+          "page.orders": "Orders",
+          "page.bookings": "Bookings",
+          "page.products": "Products & inventory",
+          "page.settings": "Settings",
+          "home.greeting": "Welcome back 👋",
+          "home.summary": "Here is the activity summary for {store}.",
+          "home.statsLabel": "Activity summary",
+          "home.stat.conversations": "Conversations",
+          "home.stat.allChannels": "Across all channels",
+          "home.stat.pendingOrders": "Orders to review",
+          "home.stat.teamConfirm": "Waiting for your team's confirmation",
+          "home.stat.todayBookings": "Today's bookings",
+          "home.stat.recordedBookings": "Bookings on record",
+          "home.stat.activeProducts": "Active products",
+          "home.stat.inventory": "From your store inventory",
+          "home.latestConversations": "Recent conversations",
+          "home.connectedChannels": "Customer messages from your connected channels",
+          "home.allConversations": "All conversations →",
+          "home.tryAssistant": "Try the assistant",
+          "home.testInventory": "Test replies using your store inventory",
+          "home.internalTest": "Internal test",
+          "chat.placeholder": "Type in English, Egyptian Arabic, or Franco...",
+          "chat.aria": "Your message",
+          "chat.send": "Send message",
+          "chat.welcome": "Hi! Ask about products or prices, or try placing an order.",
+          "chat.note": "This interface is in {language}. Customer reply language is controlled by assistant instructions.",
+          "chat.languageArabic": "Arabic",
+          "chat.languageEnglish": "English",
+          "chat.noAI": "No OpenAI key configured. Basic replies use store data and may need staff review.",
+          "chat.aiConfigured": "AI replies are enabled. Review assistant responses before using them with customers.",
+          "chat.fallbackReview": "The assistant is unavailable. This conversation has been flagged for staff review.",
+          "chat.fallbackDemo": "Basic demo reply. Add OPENAI_API_KEY to enable AI responses.",
+          "home.latestOrders": "Recent orders",
+          "home.ordersFollowup": "Orders that need follow-up",
+          "home.allOrders": "All orders →",
+          "empty.conversations": "No conversations yet.",
+          "empty.ordersHome": "No orders yet. Create the first one from the Orders section.",
+          "empty.orders": "No orders yet.",
+          "empty.bookings": "No bookings yet.",
+          "empty.products": "No products yet.",
+          "empty.inbox": "No conversations yet. Try the assistant on the dashboard or connect a Meta channel.",
+          "empty.selectConversation": "Select a conversation from the list.",
+          "empty.messages": "There are no messages in this conversation.",
+          "status.pending": "Pending review",
+          "status.confirmed": "Confirmed",
+          "status.cancelled": "Cancelled",
+          "status.completed": "Completed",
+          "status.active": "Active",
+          "status.archived": "Archived",
+          "status.configured": "Configured",
+          "status.needsSetup": "Needs setup",
+          "orders.title": "Orders",
+          "orders.subtitle": "Create and track orders. Confirming an order reserves its stock.",
+          "orders.new": "Create an order",
+          "orders.newNote": "New orders start as pending review.",
+          "orders.customer": "Customer name",
+          "orders.phone": "Phone number",
+          "orders.product": "Product",
+          "orders.quantity": "Quantity",
+          "orders.create": "Create order",
+          "orders.all": "All orders",
+          "orders.count": "{count} orders",
+          "orders.total": "Total",
+          "orders.source": "Source",
+          "orders.date": "Date",
+          "orders.export": "Export CSV",
+          "source.conversation": "Conversation",
+          "source.dashboard": "Dashboard",
+          "source.demo": "Sample data",
+          "demo.title": "Sample data is enabled",
+          "demo.description": "The products, prices, stock, orders, conversations, and bookings shown are fictional examples, not real business data.",
+          "demo.clear": "Clear sample data",
+          "demo.clearConfirm": "Clear the sample conversations, orders, and bookings? This cannot be undone.",
+          "demo.cleared": "Sample records cleared. Your products and settings are unchanged.",
+          "bookings.title": "Bookings",
+          "bookings.subtitle": "Schedule showroom visits or consultation calls and track confirmations.",
+          "bookings.new": "Add a booking",
+          "bookings.newNote": "New bookings need confirmation from your team.",
+          "bookings.datetime": "Date and time",
+          "bookings.notes": "Notes",
+          "bookings.create": "Save booking",
+          "bookings.all": "All bookings",
+          "bookings.count": "{count} bookings",
+          "products.title": "Products & inventory",
+          "products.subtitle": "The assistant uses these prices and stock counts when replying to customers.",
+          "products.new": "Add a product",
+          "products.newNote": "Active products can be included in assistant replies.",
+          "products.name": "Product name",
+          "products.description": "Description",
+          "products.price": "Price (EGP)",
+          "products.stock": "Available stock",
+          "products.add": "Add product",
+          "products.catalog": "Product catalog",
+          "products.activeCount": "{count} active products",
+          "products.available": "available",
+          "products.state": "Status",
+          "products.actions": "Actions",
+          "products.edit": "Edit",
+          "products.archive": "Archive",
+          "conversations.title": "Conversations",
+          "conversations.subtitle": "Review incoming messages from connected channels and reply to customers.",
+          "conversations.inbox": "Inbox",
+          "conversations.inboxNote": "Open a conversation to view and reply to messages.",
+          "conversations.loading": "Loading conversation…",
+          "conversations.needsReview": "Needs review",
+          "conversations.active": "Active",
+          "conversations.replyPlaceholder": "Write a reply to the customer...",
+          "conversations.replyAria": "Reply to customer",
+          "conversations.reply": "Send reply",
+          "conversations.internal": "Internal test conversation; replies are not sent to an external service.",
+          "conversations.metaReply": "Replies are sent through Meta when the channel is configured.",
+          "conversations.loadError": "Could not load this conversation.",
+          "settings.title": "Settings",
+          "settings.subtitle": "Update store details and assistant instructions. Secret keys stay on the server.",
+          "settings.business": "Store and assistant details",
+          "settings.noSecrets": "Do not enter passwords or API keys in these fields.",
+          "settings.storeName": "Store name",
+          "settings.location": "Location",
+          "settings.instructions": "Assistant instructions",
+          "settings.save": "Save settings",
+          "settings.statusTitle": "Integration status",
+          "settings.statusNote": "This shows server configuration, not Meta approval.",
+          "settings.openAIConfigured": "An API key is configured on the server.",
+          "settings.openAIMissing": "Add OPENAI_API_KEY to .env to enable AI replies.",
+          "settings.whatsappNeeds": "Requires a token, Phone Number ID, and a Meta webhook subscription.",
+          "settings.instagramNeeds": "Requires a token, Instagram account ID, and Instagram messaging permissions.",
+          "settings.webhook": "Webhook URL:",
+          "password.title": "Change password",
+          "password.note": "Choose a unique password with at least 12 characters.",
+          "password.current": "Current password",
+          "password.new": "New password",
+          "password.submit": "Change password",
+          "toast.productUpdated": "Product updated.",
+          "toast.productArchived": "Product archived.",
+          "toast.exported": "Data exported.",
+          "toast.replySent": "Reply sent.",
+          "toast.productAdded": "Product added.",
+          "toast.orderAdded": "Order created and marked for review.",
+          "toast.bookingAdded": "Booking saved.",
+          "toast.settingsSaved": "Settings saved.",
+          "toast.passwordChanged": "Password changed. Your current session is still secure.",
+          "toast.statusChanged": "Status updated.",
+          "toast.languageSaved": "Interface language changed.",
+          "toast.archiveConfirm": "Archive this product? Existing orders will be kept.",
+          "prompt.productName": "Product name",
+          "prompt.productPrice": "Price in EGP",
+          "prompt.productStock": "Available stock",
+          "prompt.productDescription": "Description",
+          "error.session": "Your session expired. Please sign in again.",
+          "error.generic": "Something went wrong. Please try again.",
+          "error.login": "Email or password is incorrect.",
+          "error.loginRate": "Too many login attempts. Try again in 15 minutes.",
+          "error.origin": "The request origin could not be verified.",
+          "error.currentPassword": "Current password is incorrect.",
+          "error.newPassword": "The new password must be at least 12 characters.",
+          "error.product": "Select an active product.",
+          "error.stock": "Requested quantity exceeds available stock.",
+          "error.stockConfirm": "There is not enough stock to confirm this order.",
+          "error.send": "The message was saved but could not be sent. Check the Meta connection and try again.",
+          currency: "EGP",
+          "language.toggle": "العربية",
+          "login.profile": "Store admin",
+          "store.default": "Your store",
+          "store.mine": "My store",
+          "assistant.channel.whatsapp": "WhatsApp",
+          "assistant.channel.instagram": "Instagram",
+          "assistant.channel.web": "Internal test",
+          "assistant.channel.demo": "Sample conversation",
+          "assistant.defaultCustomer": "New customer",
+          "order.kind": "order",
+          "booking.kind": "booking",
+          "csv.customer": "Customer",
+          "csv.details": "Details",
+          "csv.amountStatus": "Amount or status",
+          "csv.type": "Type",
+          "csv.date": "Date",
+          "common.unspecified": "Not specified",
+          "brand.title": "Wasla | AI Sales Assistant",
+          "message.stored": "Saved",
+          "message.sent": "Sent",
+          "message.queued": "Queued",
+          "message.failed": "Failed",
+          "language.saved": "Interface language saved."
+        }
+      };
+      let language = localStorage.getItem("wasla-language") === "en" ? "en" : "ar";
+      const state = { page: "home", dashboard: null, chatId: null, chatMessages: [], products: [], orders: [], bookings: [], conversations: [] };
+      const $ = (selector, root = document) => root.querySelector(selector);
+      const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+      const t = (key, values = {}) => {
+        let value = translations[language][key] || translations.ar[key] || key;
+        for (const [name, replacement] of Object.entries(values)) value = value.replaceAll(`{${name}}`, replacement);
+        return value;
+      };
+      const locale = () => language === "ar" ? "ar-EG" : "en-EG";
+      const arabicNumber = (number) => new Intl.NumberFormat(locale()).format(number || 0);
+      const money = (amount) => `${arabicNumber(amount)} ${t("currency")}`;
+      const pageLabel = (page) => t(`page.${page}`);
+      const statusLabel = (status) => t(`status.${status}`);
+      const channelLabel = (channel) => t(`assistant.channel.${channel}`);
+      const sourceLabel = (source) => source === "demo" ? t("source.demo")
+        : source.startsWith("conversation:") ? t("source.conversation")
+          : source === "dashboard" ? t("source.dashboard") : source;
+
+      function applyStaticTranslations() {
+        document.documentElement.lang = language;
+        document.documentElement.dir = language === "ar" ? "rtl" : "ltr";
+        document.title = t("brand.title");
+        $$("[data-i18n]").forEach((element) => { element.textContent = t(element.dataset.i18n); });
+        $$("[data-i18n-placeholder]").forEach((element) => { element.placeholder = t(element.dataset.i18nPlaceholder); });
+        $$("[data-i18n-aria]").forEach((element) => { element.setAttribute("aria-label", t(element.dataset.i18nAria)); });
+        $("#login-language-toggle").textContent = t("language.toggle");
+        $("#app-language-toggle").textContent = t("language.toggle");
+        $("#app-language-toggle").setAttribute("aria-label", t("language.toggle"));
+        $("#profile-initial").textContent = language === "ar" ? "م" : "A";
+      }
+
+      const errorKeys = {
+        "Please sign in again.": "error.session",
+        "Internal server error.": "error.generic",
+        "Something went wrong.": "error.generic",
+        "Email or password is incorrect.": "error.login",
+        "Too many login attempts. Try again in 15 minutes.": "error.loginRate",
+        "Request origin could not be verified.": "error.origin",
+        "Current password is incorrect.": "error.currentPassword",
+        "New password must be at least 12 characters.": "error.newPassword",
+        "Select an active product.": "error.product",
+        "Requested quantity exceeds available stock.": "error.stock",
+        "Not enough stock to confirm this order.": "error.stockConfirm",
+        "Message was saved but could not be sent. Check the Meta connection and try again.": "error.send"
+      };
+
+      function localizedError(message) {
+        const key = errorKeys[message];
+        return key ? t(key) : message;
+      }
+
+      function escapeHtml(value) {
+        return String(value ?? "").replace(/[&<>"']/g, (char) => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        }[char]));
+      }
+
+      function formatDate(value) {
+        if (!value) return t("common.unspecified");
+        const date = new Date(value);
+        return Number.isNaN(date.getTime()) ? escapeHtml(value) : date.toLocaleString(locale(), { dateStyle: "medium", timeStyle: "short" });
+      }
+
+      function showToast(message, isError = false) {
+        const toast = $("#toast");
+        toast.textContent = message;
+        toast.classList.toggle("error-text", isError);
+        toast.classList.add("show");
+        clearTimeout(showToast.timer);
+        showToast.timer = setTimeout(() => toast.classList.remove("show"), 3200);
+      }
+
+      async function api(url, options = {}) {
+        const headers = { ...(options.headers || {}) };
+        if (options.method && options.method !== "GET") {
+          headers["Content-Type"] = "application/json";
+          headers["X-Requested-With"] = "WaslaDashboard";
+        }
+        const response = await fetch(url, { credentials: "same-origin", ...options, headers });
+        const data = await response.json().catch(() => ({}));
+        if (response.status === 401) {
+          setAuthenticated(false);
+          throw new Error(localizedError(data.error || "Please sign in again."));
+        }
+        if (!response.ok) throw new Error(localizedError(data.error || "Something went wrong."));
+        return data;
+      }
+
+      function setAuthenticated(authenticated, email = "") {
+        $("#login-screen").classList.toggle("hidden", authenticated);
+        $("#app").classList.toggle("hidden", !authenticated);
+        if (email) $("#user-email").textContent = email;
+      }
+
+      function statusBadge(status) {
+        return `<span class="badge ${escapeHtml(status)}">${escapeHtml(statusLabel(status))}</span>`;
+      }
+
+      function sectionTitle(title, subtitle, action = "") {
+        return `<div class="section-heading"><div><h1>${title}</h1><div class="subheading">${subtitle}</div></div>${action}</div>`;
+      }
+
+      function renderHome() {
+        const data = state.dashboard;
+        const stats = data.counts;
+        $("#store-name").textContent = data.settings.store_name || t("store.default");
+        $("#store-location").textContent = data.settings.store_location || t("workspace.admin");
+        $("#breadcrumb-store").textContent = data.settings.store_name || t("store.mine");
+        $("#home-view").innerHTML = `
+          ${data.demoData?.enabled && data.demoData?.seeded ? `<section class="demo-banner" role="status"><div><strong>${t("demo.title")}</strong><p>${t("demo.description")}</p></div><button class="button secondary small" id="clear-demo-data">${t("demo.clear")}</button></section>` : ""}
+          <section class="heading"><div><h1>${t("home.greeting")}</h1><div class="subheading">${t("home.summary", { store: escapeHtml(data.settings.store_name || t("store.default")) })}</div></div><div class="date-label">${new Date().toLocaleDateString(locale(), { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</div></section>
+          <section class="stats" aria-label="${t("home.statsLabel")}">
+            <article class="stat-card"><div class="stat-top"><span>${t("home.stat.conversations")}</span><span class="stat-icon">▤</span></div><div class="stat-value">${arabicNumber(stats.conversations)}</div><div class="stat-note">${t("home.stat.allChannels")}</div></article>
+            <article class="stat-card"><div class="stat-top"><span>${t("home.stat.pendingOrders")}</span><span class="stat-icon">▣</span></div><div class="stat-value">${arabicNumber(stats.pending_orders)}</div><div class="stat-note">${t("home.stat.teamConfirm")}</div></article>
+            <article class="stat-card"><div class="stat-top"><span>${t("home.stat.todayBookings")}</span><span class="stat-icon">▦</span></div><div class="stat-value">${arabicNumber(stats.today_bookings)}</div><div class="stat-note">${t("home.stat.recordedBookings")}</div></article>
+            <article class="stat-card"><div class="stat-top"><span>${t("home.stat.activeProducts")}</span><span class="stat-icon">◇</span></div><div class="stat-value">${arabicNumber(data.products.filter((product) => product.active).length)}</div><div class="stat-note">${t("home.stat.inventory")}</div></article>
+          </section>
+          <div class="content-grid">
+            <section class="panel"><div class="panel-head"><div><h2>${t("home.latestConversations")}</h2><p>${t("home.connectedChannels")}</p></div><button class="text-button" data-page="conversations">${t("home.allConversations")}</button></div><div class="list" id="home-conversations"></div></section>
+            <div>
+              <section class="panel assistant-panel">
+                <div class="panel-head"><div><h2>${t("home.tryAssistant")}</h2><p>${t("home.testInventory")}</p></div><div class="assistant-status"><span class="status-dot"></span>${t("home.internalTest")}</div></div>
+                <div class="chat-thread" id="chat-thread" aria-live="polite"></div>
+                <form class="chat-compose" id="chat-form"><input id="chat-input" autocomplete="off" placeholder="${t("chat.placeholder")}" aria-label="${t("chat.aria")}"><button class="send-button" aria-label="${t("chat.send")}">➤</button></form>
+                <div class="demo-note" id="assistant-note">${t("chat.noAI")}</div>
+              </section>
+              <section class="panel"><div class="panel-head"><div><h2>${t("home.latestOrders")}</h2><p>${t("home.ordersFollowup")}</p></div><button class="text-button" data-page="orders">${t("home.allOrders")}</button></div><div class="list" id="home-orders"></div></section>
+            </div>
+          </div>`;
+        renderChatMessages();
+        const conversations = $("#home-conversations");
+        conversations.innerHTML = data.conversations.length ? data.conversations.map((item) => `
+          <button class="row conversation-open" data-conversation="${escapeHtml(item.id)}" style="width:100%;border:0;background:transparent;text-align:start">
+            <span class="avatar">${item.channel === "whatsapp" ? "☏" : item.channel === "instagram" ? "◎" : item.channel === "demo" ? "✦" : "👤"}</span>
+            <span class="row-info"><strong>${escapeHtml(item.customer_name)}</strong><small>${escapeHtml(item.last_message)} · ${formatDate(item.last_message_at)}</small></span>
+            ${item.needs_human ? `<span class="badge pending">${t("conversations.needsReview")}</span>` : ""}
+          </button>`).join("") : `<div class="empty-state">${t("empty.conversations")}</div>`;
+        const orders = $("#home-orders");
+        orders.innerHTML = data.orders.length ? data.orders.slice(0, 5).map((order) => `
+          <div class="row"><span class="avatar">📦</span><span class="row-info"><strong>${escapeHtml(order.customer_name)} · ${escapeHtml(order.product_name)}</strong><small>${arabicNumber(order.quantity)} × ${money(order.unit_price)} · ${formatDate(order.created_at)}</small></span>${statusBadge(order.status)}</div>`).join("") : `<div class="empty-state">${t("empty.ordersHome")}</div>`;
+        const assistantStatus = data.integrations?.openai ? t("chat.aiConfigured") : t("chat.noAI");
+        $("#assistant-note").textContent = `${assistantStatus} ${t("chat.note", { language: t(language === "ar" ? "chat.languageArabic" : "chat.languageEnglish") })}`;
+      }
+
+      function renderOrders() {
+        const products = state.products.filter((item) => item.active);
+        $("#section-view").innerHTML = `${sectionTitle(t("orders.title"), t("orders.subtitle"))}
+          <section class="panel"><div class="panel-head"><div><h2>${t("orders.new")}</h2><p>${t("orders.newNote")}</p></div></div>
+            <form class="form-grid" id="order-form">
+              <div class="field"><label>${t("orders.customer")}</label><input name="customer_name" required maxlength="120"></div>
+              <div class="field"><label>${t("orders.phone")}</label><input name="phone" maxlength="40"></div>
+              <div class="field"><label>${t("orders.product")}</label><select name="product_id" required>${products.map((product) => `<option value="${escapeHtml(product.id)}">${escapeHtml(product.name)} · ${money(product.price)} · ${t("products.available")} ${arabicNumber(product.stock)}</option>`).join("")}</select></div>
+              <div class="field"><label>${t("orders.quantity")}</label><input type="number" name="quantity" min="1" value="1" required></div>
+              <button class="button">${t("orders.create")}</button>
+            </form></section>
+          <section class="panel" style="margin-top:14px"><div class="panel-head"><div><h2>${t("orders.all")}</h2><p>${t("orders.count", { count: arabicNumber(state.orders.length) })}</p></div><button class="button secondary small" id="export-button">${t("orders.export")}</button></div>${ordersTable()}</section>`;
+      }
+
+      function ordersTable() {
+        if (!state.orders.length) return `<div class="empty-state">${t("empty.orders")}</div>`;
+        return `<div class="table-wrap"><table><thead><tr><th>${t("csv.customer")}</th><th>${t("orders.product")}</th><th>${t("orders.quantity")}</th><th>${t("orders.total")}</th><th>${t("orders.source")}</th><th>${t("products.state")}</th><th>${t("orders.date")}</th></tr></thead><tbody>${state.orders.map((order) => `
+          <tr><td>${escapeHtml(order.customer_name)}<br><small>${escapeHtml(order.phone || "—")}</small></td><td>${escapeHtml(order.product_name)}</td><td>${arabicNumber(order.quantity)}</td><td>${money(order.unit_price * order.quantity)}</td><td>${escapeHtml(sourceLabel(order.source))}</td><td>${statusSelect(order.id, order.status, "order")}</td><td>${formatDate(order.created_at)}</td></tr>`).join("")}</tbody></table></div>`;
+      }
+
+      function statusSelect(id, status, type) {
+        return `<select data-status-type="${type}" data-id="${escapeHtml(id)}" aria-label="${t("products.state")}">${["pending", "confirmed", "cancelled", "completed"].map((value) => `<option value="${value}" ${status === value ? "selected" : ""}>${statusLabel(value)}</option>`).join("")}</select>`;
+      }
+
+      function renderChatMessages() {
+        const thread = $("#chat-thread");
+        if (!thread) return;
+        if (!state.chatMessages.length) {
+          thread.innerHTML = `<div class="chat-line bot"><div class="bubble">${t("chat.welcome")}</div></div>`;
+          return;
+        }
+        thread.innerHTML = state.chatMessages.map((message) => `<div class="chat-line ${message.direction === "in" ? "user" : "bot"}"><div class="bubble">${escapeHtml(message.text)}</div></div>`).join("");
+        thread.scrollTop = thread.scrollHeight;
+      }
+
+      function renderBookings() {
+        $("#section-view").innerHTML = `${sectionTitle(t("bookings.title"), t("bookings.subtitle"))}
+          <section class="panel"><div class="panel-head"><div><h2>${t("bookings.new")}</h2><p>${t("bookings.newNote")}</p></div></div>
+            <form class="form-grid" id="booking-form">
+              <div class="field"><label>${t("orders.customer")}</label><input name="customer_name" required maxlength="120"></div>
+              <div class="field"><label>${t("orders.phone")}</label><input name="phone" maxlength="40"></div>
+              <div class="field"><label>${t("bookings.datetime")}</label><input type="datetime-local" name="starts_at"></div>
+              <div class="field"><label>${t("bookings.notes")}</label><input name="notes" maxlength="1000"></div>
+              <button class="button">${t("bookings.create")}</button>
+            </form></section>
+          <section class="panel" style="margin-top:14px"><div class="panel-head"><div><h2>${t("bookings.all")}</h2><p>${t("bookings.count", { count: arabicNumber(state.bookings.length) })}</p></div></div>${bookingsTable()}</section>`;
+      }
+
+      function bookingsTable() {
+        if (!state.bookings.length) return `<div class="empty-state">${t("empty.bookings")}</div>`;
+        return `<div class="table-wrap"><table><thead><tr><th>${t("csv.customer")}</th><th>${t("orders.phone")}</th><th>${t("bookings.datetime")}</th><th>${t("bookings.notes")}</th><th>${t("products.state")}</th><th>${t("orders.source")}</th></tr></thead><tbody>${state.bookings.map((booking) => `
+          <tr><td>${escapeHtml(booking.customer_name)}</td><td>${escapeHtml(booking.phone || "—")}</td><td>${formatDate(booking.starts_at)}</td><td>${escapeHtml(booking.notes || "—")}</td><td>${statusSelect(booking.id, booking.status, "booking")}</td><td>${escapeHtml(sourceLabel(booking.source))}</td></tr>`).join("")}</tbody></table></div>`;
+      }
+
+      function renderProducts() {
+        $("#section-view").innerHTML = `${sectionTitle(t("products.title"), t("products.subtitle"))}
+          <section class="panel"><div class="panel-head"><div><h2>${t("products.new")}</h2><p>${t("products.newNote")}</p></div></div>
+            <form class="form-grid" id="product-form">
+              <div class="field"><label>${t("products.name")}</label><input name="name" required maxlength="120"></div>
+              <div class="field"><label>${t("products.description")}</label><input name="description" maxlength="1000"></div>
+              <div class="field"><label>${t("products.price")}</label><input type="number" name="price" min="0" step="1" required></div>
+              <div class="field"><label>${t("products.stock")}</label><input type="number" name="stock" min="0" step="1" required></div>
+              <button class="button">${t("products.add")}</button>
+            </form></section>
+          <section class="panel" style="margin-top:14px"><div class="panel-head"><div><h2>${t("products.catalog")}</h2><p>${t("products.activeCount", { count: arabicNumber(state.products.filter((item) => item.active).length) })}</p></div></div>${productsTable()}</section>`;
+      }
+
+      function productsTable() {
+        if (!state.products.length) return `<div class="empty-state">${t("empty.products")}</div>`;
+        return `<div class="table-wrap"><table><thead><tr><th>${t("products.name")}</th><th>${t("products.description")}</th><th>${t("products.price")}</th><th>${t("products.stock")}</th><th>${t("products.state")}</th><th>${t("products.actions")}</th></tr></thead><tbody>${state.products.map((product) => `
+          <tr><td>${escapeHtml(product.name)}</td><td>${escapeHtml(product.description || "—")}</td><td>${money(product.price)}</td><td>${arabicNumber(product.stock)}</td><td>${product.active ? `<span class="badge confirmed">${t("status.active")}</span>` : `<span class="badge">${t("status.archived")}</span>`}</td><td><div class="table-actions">${product.active ? `<button class="button secondary small" data-edit-product="${escapeHtml(product.id)}">${t("products.edit")}</button><button class="button danger small" data-delete-product="${escapeHtml(product.id)}">${t("products.archive")}</button>` : ""}</div></td></tr>`).join("")}</tbody></table></div>`;
+      }
+
+      async function renderConversations() {
+        $("#section-view").innerHTML = `${sectionTitle(t("conversations.title"), t("conversations.subtitle"))}<section class="panel"><div class="panel-head"><div><h2>${t("conversations.inbox")}</h2><p>${t("conversations.inboxNote")}</p></div></div><div class="content-grid" style="grid-template-columns:minmax(220px,.8fr) minmax(0,1.3fr)"><div class="list" id="conversation-list"></div><div id="conversation-detail" class="empty-state">${t("empty.selectConversation")}</div></div></section>`;
+        const response = await api("/api/conversations");
+        state.conversations = response.conversations;
+        $("#conversation-list").innerHTML = state.conversations.length ? state.conversations.map((item) => `
+          <button class="row conversation-open" data-conversation="${escapeHtml(item.id)}" style="width:100%;border:0;background:transparent;text-align:start">
+            <span class="avatar">${item.channel === "whatsapp" ? "☏" : item.channel === "instagram" ? "◎" : item.channel === "demo" ? "✦" : "👤"}</span>
+            <span class="row-info"><strong>${escapeHtml(item.customer_name)}</strong><small>${escapeHtml(item.last_message)}</small></span>
+          </button>`).join("") : `<div class="empty-state">${t("empty.inbox")}</div>`;
+      }
+
+      async function openConversation(conversationId) {
+        const detail = $("#conversation-detail");
+        if (!detail) return;
+        detail.textContent = t("conversations.loading");
+        try {
+          const result = await api(`/api/conversations/${encodeURIComponent(conversationId)}`);
+          const messages = result.messages.map((message) => `<div class="chat-line ${message.direction === "in" ? "user" : "bot"}"><div class="bubble">${escapeHtml(message.text)}<div class="demo-note">${formatDate(message.created_at)} · ${t(`message.${message.delivery_status}`)}</div></div></div>`).join("");
+          detail.innerHTML = `<div style="padding:14px"><div class="panel-head" style="padding:0 0 12px"><div><h2>${escapeHtml(result.conversation.customer_name)}</h2><p>${escapeHtml(channelLabel(result.conversation.channel))} · ${result.conversation.needs_human ? t("conversations.needsReview") : t("conversations.active")}</p></div></div>
+            <div class="chat-thread" style="max-height:380px">${messages || `<div class="empty-state">${t("empty.messages")}</div>`}</div>
+            <form class="chat-compose" data-reply-conversation="${escapeHtml(result.conversation.id)}"><input name="text" autocomplete="off" placeholder="${t("conversations.replyPlaceholder")}" aria-label="${t("conversations.replyAria")}" required maxlength="2000"><button class="send-button" aria-label="${t("conversations.reply")}">➤</button></form>
+            ${result.conversation.channel === "web" || result.conversation.channel === "demo" ? `<div class="demo-note">${t("conversations.internal")}</div>` : `<div class="demo-note">${t("conversations.metaReply")}</div>`}</div>`;
+        } catch (error) {
+          showToast(error.message || t("conversations.loadError"), true);
+        }
+      }
+
+      async function renderSettings() {
+        const [result, data] = await Promise.all([api("/api/settings"), api("/api/dashboard")]);
+        const integrations = result.integrations;
+        const card = (name, enabled, detail) => `<article class="integration-card"><strong>${name}</strong><p>${detail}</p><span class="badge ${enabled ? "confirmed" : "pending"}">${enabled ? t("status.configured") : t("status.needsSetup")}</span></article>`;
+        $("#section-view").innerHTML = `${sectionTitle(t("settings.title"), t("settings.subtitle"))}
+          <section class="panel"><div class="panel-head"><div><h2>${t("settings.business")}</h2><p>${t("settings.noSecrets")}</p></div></div>
+            <form class="form-grid" id="settings-form" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+              <div class="field"><label>${t("settings.storeName")}</label><input name="store_name" value="${escapeHtml(data.settings.store_name || "")}" required maxlength="120"></div>
+              <div class="field"><label>${t("settings.location")}</label><input name="store_location" value="${escapeHtml(data.settings.store_location || "")}" maxlength="120"></div>
+              <div class="field" style="grid-column:1/-1"><label>${t("settings.instructions")}</label><textarea name="assistant_instructions" maxlength="2000">${escapeHtml(data.settings.assistant_instructions || "")}</textarea></div>
+              <button class="button">${t("settings.save")}</button>
+            </form></section>
+          <section class="panel" style="margin-top:14px"><div class="panel-head"><div><h2>${t("settings.statusTitle")}</h2><p>${t("settings.statusNote")}</p></div></div>
+            <div class="integration-grid">${card("OpenAI", integrations.openai, integrations.openai ? t("settings.openAIConfigured") : t("settings.openAIMissing"))}${card("WhatsApp Business", integrations.whatsapp, t("settings.whatsappNeeds"))}${card("Instagram Messaging", integrations.instagram, t("settings.instagramNeeds"))}</div>
+            <div class="demo-note" style="padding:0 16px 16px">${t("settings.webhook")} <code>/webhooks/meta</code> · .env</div></section>`;
+        $("#section-view").insertAdjacentHTML("beforeend", `
+          <section class="panel" style="margin-top:14px"><div class="panel-head"><div><h2>${t("password.title")}</h2><p>${t("password.note")}</p></div></div>
+            <form class="form-grid" id="password-form" style="grid-template-columns:repeat(2,minmax(120px,1fr))">
+              <div class="field"><label>${t("password.current")}</label><input type="password" name="current_password" autocomplete="current-password" required></div>
+              <div class="field"><label>${t("password.new")}</label><input type="password" name="new_password" autocomplete="new-password" minlength="12" required></div>
+              <button class="button">${t("password.submit")}</button>
+            </form></section>`);
+      }
+
+      async function loadPage(page) {
+        state.page = page;
+        $("#home-view").classList.toggle("hidden", page !== "home");
+        $("#section-view").classList.toggle("hidden", page === "home");
+        $("#breadcrumb-page").textContent = pageLabel(page);
+        $$(".nav [data-page]").forEach((button) => button.classList.toggle("active", button.dataset.page === page));
+        if (page === "home") {
+          state.dashboard = await api("/api/dashboard");
+          state.products = state.dashboard.products;
+          renderHome();
+        } else if (page === "conversations") {
+          await renderConversations();
+        } else if (page === "orders") {
+          const [orders, products] = await Promise.all([api("/api/orders"), api("/api/products")]);
+          state.orders = orders.orders;
+          state.products = products.products;
+          renderOrders();
+        } else if (page === "bookings") {
+          const result = await api("/api/bookings");
+          state.bookings = result.bookings;
+          renderBookings();
+        } else if (page === "products") {
+          const result = await api("/api/products");
+          state.products = result.products;
+          renderProducts();
+        } else if (page === "settings") {
+          await renderSettings();
+        }
+      }
+
+      async function refreshHome() {
+        state.dashboard = await api("/api/dashboard");
+        state.products = state.dashboard.products;
+        if (state.page === "home") renderHome();
+      }
+
+      function formObject(form) {
+        return Object.fromEntries(new FormData(form).entries());
+      }
+
+      async function exportCsv() {
+        const [orders, bookings] = await Promise.all([api("/api/orders"), api("/api/bookings")]);
+        const rows = [[t("csv.type"), t("csv.customer"), t("csv.details"), t("orders.quantity"), t("csv.amountStatus"), t("csv.date")]];
+        orders.orders.forEach((order) => rows.push([t("order.kind"), order.customer_name, order.product_name, order.quantity, `${order.unit_price * order.quantity} ${t("currency")} - ${statusLabel(order.status)}`, order.created_at]));
+        bookings.bookings.forEach((booking) => rows.push([t("booking.kind"), booking.customer_name, booking.notes, "", statusLabel(booking.status), booking.starts_at || booking.created_at]));
+        const csv = "\uFEFF" + rows.map((row) => row.map((field) => `"${String(field ?? "").replace(/"/g, '""')}"`).join(",")).join("\r\n");
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+        link.download = "wasla-data.csv";
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+      }
+
+      $("#login-form").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        $("#login-error").textContent = "";
+        const button = $("button[type=submit]", event.currentTarget);
+        button.disabled = true;
+        try {
+          const result = await api("/api/login", { method: "POST", body: JSON.stringify({ email: $("#login-email").value, password: $("#login-password").value }) });
+          setAuthenticated(true, result.email);
+          $("#breadcrumb-store").textContent = "لوحة الإدارة";
+          await loadPage("home");
+        } catch (error) {
+          $("#login-error").textContent = error.message;
+        } finally {
+          button.disabled = false;
+        }
+      });
+
+      $("#logout-button").addEventListener("click", async () => {
+        try {
+          await api("/api/logout", { method: "POST", body: "{}" });
+          setAuthenticated(false);
+          $("#login-password").value = "";
+          state.chatId = null;
+          state.chatMessages = [];
+        } catch (error) {
+          showToast(error.message, true);
+        }
+      });
+
+      async function changeLanguage() {
+        language = language === "ar" ? "en" : "ar";
+        localStorage.setItem("wasla-language", language);
+        applyStaticTranslations();
+        if (!$("#app").classList.contains("hidden")) {
+          try {
+            await loadPage(state.page);
+          } catch (error) {
+            showToast(error.message, true);
+            return;
+          }
+        }
+        showToast(t("language.saved"));
+      }
+
+      $("#login-language-toggle").addEventListener("click", changeLanguage);
+      $("#app-language-toggle").addEventListener("click", changeLanguage);
+
+      document.addEventListener("click", async (event) => {
+        const nav = event.target.closest("[data-page]");
+        if (nav) {
+          try { await loadPage(nav.dataset.page); }
+          catch (error) { showToast(error.message, true); }
+          return;
+        }
+        const conversation = event.target.closest("[data-conversation]");
+        if (conversation) {
+          await openConversation(conversation.dataset.conversation);
+          return;
+        }
+        if (event.target.closest("#clear-demo-data")) {
+          if (!window.confirm(t("demo.clearConfirm"))) return;
+          try {
+            await api("/api/demo-data", { method: "DELETE" });
+            await loadPage("home");
+            showToast(t("demo.cleared"));
+          } catch (error) {
+            showToast(error.message, true);
+          }
+          return;
+        }
+        const replyButton = event.target.closest("[data-reply-conversation]");
+        if (replyButton) return;
+        const edit = event.target.closest("[data-edit-product]");
+        if (edit) {
+          const product = state.products.find((item) => item.id === edit.dataset.editProduct);
+          if (!product) return;
+          const name = window.prompt(t("prompt.productName"), product.name);
+          if (name === null) return;
+          const priceText = window.prompt(t("prompt.productPrice"), String(product.price));
+          if (priceText === null) return;
+          const stockText = window.prompt(t("prompt.productStock"), String(product.stock));
+          if (stockText === null) return;
+          const description = window.prompt(t("prompt.productDescription"), product.description);
+          if (description === null) return;
+          try {
+            await api(`/api/products/${encodeURIComponent(product.id)}`, { method: "PATCH", body: JSON.stringify({ name, price: Number(priceText), stock: Number(stockText), description }) });
+            await loadPage("products");
+            showToast(t("toast.productUpdated"));
+          } catch (error) { showToast(error.message, true); }
+          return;
+        }
+        const archive = event.target.closest("[data-delete-product]");
+        if (archive && window.confirm(t("toast.archiveConfirm"))) {
+          try {
+            await api(`/api/products/${encodeURIComponent(archive.dataset.deleteProduct)}`, { method: "DELETE" });
+            await loadPage("products");
+            showToast(t("toast.productArchived"));
+          } catch (error) { showToast(error.message, true); }
+        }
+        if (event.target.closest("#export-button")) {
+          try { await exportCsv(); showToast(t("toast.exported")); }
+          catch (error) { showToast(error.message, true); }
+        }
+      });
+
+      document.addEventListener("submit", async (event) => {
+        const form = event.target;
+        try {
+          if (form.id === "chat-form") {
+            event.preventDefault();
+            const input = $("#chat-input");
+            const message = input.value.trim();
+            if (!message) return;
+            input.value = "";
+            const result = await api("/api/chat", { method: "POST", body: JSON.stringify({ message, conversation_id: state.chatId }) });
+            state.chatId = result.conversation_id;
+            state.chatMessages = result.messages;
+            if (result.fallback) $("#assistant-note").textContent = result.needs_human ? t("chat.fallbackReview") : t("chat.fallbackDemo");
+            await refreshHome();
+          } else if (form.dataset.replyConversation) {
+            event.preventDefault();
+            const body = formObject(form);
+            await api(`/api/conversations/${encodeURIComponent(form.dataset.replyConversation)}/reply`, { method: "POST", body: JSON.stringify(body) });
+            await openConversation(form.dataset.replyConversation);
+            showToast(t("toast.replySent"));
+          } else if (form.id === "product-form") {
+            event.preventDefault();
+            const body = formObject(form);
+            body.price = Number(body.price);
+            body.stock = Number(body.stock);
+            await api("/api/products", { method: "POST", body: JSON.stringify(body) });
+            await loadPage("products");
+            showToast(t("toast.productAdded"));
+          } else if (form.id === "order-form") {
+            event.preventDefault();
+            const body = formObject(form);
+            body.quantity = Number(body.quantity);
+            await api("/api/orders", { method: "POST", body: JSON.stringify(body) });
+            await loadPage("orders");
+            showToast(t("toast.orderAdded"));
+          } else if (form.id === "booking-form") {
+            event.preventDefault();
+            const body = formObject(form);
+            body.starts_at = body.starts_at ? new Date(body.starts_at).toISOString() : null;
+            await api("/api/bookings", { method: "POST", body: JSON.stringify(body) });
+            await loadPage("bookings");
+            showToast(t("toast.bookingAdded"));
+          } else if (form.id === "settings-form") {
+            event.preventDefault();
+            const body = formObject(form);
+            const result = await api("/api/settings", { method: "PATCH", body: JSON.stringify(body) });
+            $("#store-name").textContent = result.settings.store_name;
+            $("#breadcrumb-store").textContent = result.settings.store_name;
+            showToast(t("toast.settingsSaved"));
+          } else if (form.id === "password-form") {
+            event.preventDefault();
+            await api("/api/password", { method: "POST", body: JSON.stringify(formObject(form)) });
+            form.reset();
+            showToast(t("toast.passwordChanged"));
+          }
+        } catch (error) {
+          showToast(error.message, true);
+        }
+      });
+
+      document.addEventListener("change", async (event) => {
+        const select = event.target.closest("[data-status-type]");
+        if (!select) return;
+        const type = select.dataset.statusType;
+        const collection = type === "order" ? "orders" : "bookings";
+        const old = state[collection].find((item) => item.id === select.dataset.id);
+        if (!old) return;
+        const previous = old.status;
+        select.disabled = true;
+        try {
+          await api(`/api/${collection}/${encodeURIComponent(select.dataset.id)}`, { method: "PATCH", body: JSON.stringify({ status: select.value }) });
+          showToast(t("toast.statusChanged"));
+          await loadPage(state.page);
+        } catch (error) {
+          select.value = previous;
+          select.disabled = false;
+          showToast(error.message, true);
+        }
+      });
+
+      async function initialize() {
+        try {
+          const session = await api("/api/session");
+          setAuthenticated(session.authenticated, session.email);
+          if (session.authenticated) {
+            $("#breadcrumb-store").textContent = "لوحة الإدارة";
+            await loadPage("home");
+          }
+        } catch (error) {
+          showToast(error.message, true);
+        }
+      }
+      applyStaticTranslations();
+      initialize();
+    })();
+  </script>
+</body>
+</html>

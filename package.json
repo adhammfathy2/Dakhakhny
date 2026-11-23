@@ -1,0 +1,14 @@
+{
+  "name": "wasla-sales-assistant",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Arabic-first sales and booking dashboard with a Meta webhook backend",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "check": "node --check server.js",
+    "test": "node --test"
+  }
+}
